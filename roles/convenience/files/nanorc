@@ -1,0 +1,18 @@
+set historylog
+set locking
+set stateflags
+set linenumbers
+unset emptyline
+unset jumpyscrolling
+set nohelp
+set positionlog
+unset breaklonglines
+set smarthome
+unset casesensitive
+
+bind ^W chopwordleft    main
+bind ^F whereis main
+bind ^S writeout main
+
+## To include most of the existing syntax definitions, you can do:
+include "/usr/share/nano/*.nanorc"

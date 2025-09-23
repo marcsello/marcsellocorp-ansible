@@ -1,0 +1,14 @@
+- name: APT install tools
+  apt:
+    name: "{{ common_tools_default + common_tools_extra }}"
+    state: present
+    update_cache: true
+
+- name: "Install nanorc if needed"
+  copy:
+    src: "nanorc"
+    dest: "/etc/nanorc"
+    mode: "0644"
+    owner: root
+    group: root
+  when: "'nano' in (common_tools_default + common_tools_extra)"

@@ -1,0 +1,24 @@
+# this role has "modules" which can be disabled
+convenience_install_tools: true
+
+# The following two lists will be concatenated and installed using apt
+convenience_tools_default:
+  - tmux
+  - htop
+  - dnsutils
+  - molly-guard
+  - needrestart
+  - curl
+  - wget
+  - tree
+  - net-tools
+  - nano
+  - psmisc
+  - python3
+  - strace
+  - tcpdump
+  - xxd
+  - moreutils
+
+
+convenience_tools_extra: []

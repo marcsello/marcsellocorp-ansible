@@ -1,0 +1,3 @@
+- name: "Install tools"
+  import_tasks: tools.yaml
+  when: convenience_install_tools
