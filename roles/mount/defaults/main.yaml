@@ -1,0 +1,13 @@
+mounts: []
+# Device should use something unique, not /dev/something...
+# The easiest is to check which bus libvirt assings to it, and use that
+# - device:
+#   Only xfs, ext4, btrfs and virtiofs is supported
+#   filesystem:
+#   mountpoint:
+#   readonly: false
+#   subvols: [] # Super basic subvol creation for btrfs only
+#   perms: # Optional: Fix permissions of the mountpoint after mount
+#    owner:
+#    group:
+#    mode:

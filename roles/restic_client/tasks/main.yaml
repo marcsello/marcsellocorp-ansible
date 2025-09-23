@@ -1,0 +1,54 @@
+- name: "Validate config"
+  assert:
+    that:
+      - "(restic_backups|length == 0) or ((restic_rest_repo.address is defined) and (restic_rest_repo.address != ''))"
+      - "(restic_backups|length == 0) or ((restic_rest_repo.name is defined) and (restic_rest_repo.name != ''))"
+      - "(restic_backups|length == 0) or ((restic_rest_repo.http_pass is defined) and (restic_rest_repo.http_pass != ''))"
+      - "(restic_backups|length == 0) or ((restic_rest_repo.repo_pass is defined) and (restic_rest_repo.repo_pass != ''))"
+
+      # Note: we are not intending to implement a security validation (poorly) I'm aware of the proper implementation of such.
+      # This is just to prevent common and accidental misconfigurations.
+      - "(restic_backups|length == 0) or ('/' not in restic_rest_repo.name|default(''))"
+      - "(restic_backups|length == 0) or ('@' not in restic_rest_repo.name|default(''))"
+      - "(restic_backups|length == 0) or (':' not in restic_rest_repo.name|default(''))"
+      - "(restic_backups|length == 0) or ('/' not in restic_rest_repo.http_pass|default(''))"
+      - "(restic_backups|length == 0) or ('@' not in restic_rest_repo.http_pass|default(''))"
+      - "(restic_backups|length == 0) or (':' not in restic_rest_repo.http_pass|default(''))"
+
+      - "(restic_backups|length == 0) or (restic_repo_type in ['rest'])" # only rest supported for now
+      - "restic_max_retry | type_debug == 'int'"
+
+      - "(restic_healthchecks_integration_host == '') or (restic_healthchecks_integration_host.startswith('http'))" # works for https too
+      - "not (restic_healthchecks_integration_host|default('')).endswith('/')"
+      - "ansible_distribution == 'Debian'"
+
+- name: "Validate backups"
+  assert:
+    that:
+      - "'/' not in item.name"
+      - "((item.paths is not defined) or (item.paths|length > 0)) or (item.stdin is defined)"
+      - "not ((item.stdin is defined) and (item.paths is defined))"
+      - "(item.stdin.output_filename is defined) or (item.stdin is not defined)"
+      - "(item.stdin.cmd is defined) or (item.stdin is not defined)"
+      - "(item.params is not defined) or (item.params | type_debug == 'dict')"
+      - "(item.healthchecks_uuid is not defined) or ('-' in item.healthchecks_uuid)" # uuid strings must have '-' in them
+      - "(item.healthchecks_uuid is not defined) or ((restic_healthchecks_integration_host is defined) and (restic_healthchecks_integration_host != ''))" # if uuid is set, host must be set as well
+  loop: "{{ restic_backups }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: "Install restic client"
+  import_tasks: "install.yaml"
+
+- name: "Clean download cache"
+  import_tasks: "clean_cache.yaml"
+
+- name: "Configure backups"
+  include_tasks: "configure_backup.yaml"
+  loop: "{{ restic_backups }}"
+  loop_control:
+    label: "{{ _backup.name }}"
+    loop_var: "_backup"
+
+- name: "Remove unneeded backup configs"
+  import_tasks: "remove_unneded_backups.yaml"

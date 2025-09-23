@@ -1,0 +1,36 @@
+- name: "Validate config"
+  assert:
+    that:
+      - "geoip2db_account_id is defined and geoip2db_account_id != ''"
+      - "geoip2db_license_key is defined and geoip2db_license_key != ''"
+      - "geoip2db_editions|length > 0"
+      - "ansible_distribution == 'Debian'"
+
+- name: "Install updater tool"
+  apt:
+    deb: "{{ geoip2db_geoipupdate_deb_url }}"
+    state: present
+  notify: "Update geoip2db"
+
+- name: "Put configuration in places"
+  template:
+    src: "GeoIP.conf.j2"
+    dest: "/etc/GeoIP.conf"
+    owner: root
+    group: root
+    mode: "0600" # <- this file contain secrets
+  notify: "Update geoip2db"
+
+- name: "Schedule db update"
+  cron:
+    name: "Update GeoIP2 database"
+    cron_file: "geoip2db"
+    user: "root"
+    job: "/usr/bin/geoipupdate"
+    hour: 17
+    minute: 12
+    day: "1" # monday
+
+# This should be added to the end of every role, since ansible can't scope handlers for a role
+- name: "Flush handlers at the end of the role"
+  meta: flush_handlers

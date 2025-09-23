@@ -1,0 +1,35 @@
+- name: "Copy enabled managed scripts"
+  copy:
+    content: "{{ (restic_scripts | items2dict(key_name='name', value_name='script'))[item]  }}"
+    dest: "{{ [_manage_folder, item]|path_join }}"
+    owner: root
+    group: root
+    mode: 0700 # <- this file may contain secrets
+  loop: "{{ _install_scripts }}"
+
+- name: "Find all installed managed scripts"
+  command:
+    # also ansible.builtin.find is useless
+    argv:
+      - "find"
+      - "{{ _manage_folder }}"
+      - "-mindepth"
+      - "1"
+      - "-maxdepth"
+      - "1"
+      - "-type"
+      - "f"
+      - "-exec"
+      - "basename"
+      - "{}"
+      - ";"
+  changed_when: false
+  check_mode: false # means never run AS check mode -> run normal always -> will run in check mode
+  register: _restic_client_installed_managed_scripts
+
+- name: "Delete unmanaged scripts"
+  file:
+    path: "{{ [_manage_folder, item] | path_join }}"
+    state: absent
+  when: "item not in _install_scripts"
+  loop: "{{ _restic_client_installed_managed_scripts.stdout_lines }}"

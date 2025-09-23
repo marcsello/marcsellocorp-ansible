@@ -1,0 +1,26 @@
+- name: "validate config"
+  assert:
+    that:
+      - "drone_runner_rpc_host != ''"
+      - "drone_runner_rpc_secret != ''"
+      - "drone_runner_version is string"
+      - "ansible_distribution == 'Debian'"
+
+- name: "setup container"
+  docker_container:
+    name: "dronerunner"
+    pull: true
+    image: "drone/drone-runner-docker:{{ drone_runner_version }}"
+    state: started
+    restart_policy: "always"
+    detach: true
+    published_ports:
+      - "3000:3000"
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock"
+    env:
+      DRONE_RPC_PROTO: "{{ drone_runner_rpc_proto }}"
+      DRONE_RPC_HOST: "{{ drone_runner_rpc_host }}"
+      DRONE_RPC_SECRET: "{{ drone_runner_rpc_secret }}"
+      DRONE_RUNNER_CAPACITY: "{{ drone_runner_capacity|string }}"
+      DRONE_RUNNER_NAME: "{{ drone_runner_name }}"

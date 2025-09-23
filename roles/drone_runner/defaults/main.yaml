@@ -1,0 +1,7 @@
+drone_runner_version: "1"
+drone_runner_rpc_proto: "https"
+drone_runner_capacity: 2
+drone_runner_name: "{{ inventory_hostname_short }}"
+
+drone_runner_rpc_host: ""
+drone_runner_rpc_secret: ""

@@ -1,0 +1,4 @@
+- name: Update geoip2db
+  command:
+    cmd: "/usr/bin/geoipupdate"
+  changed_when: false # Altrough it does update stuff, I wouldn't consider it a change...

@@ -1,0 +1,5 @@
+docker_host_install_docker_compose: false
+docker_host_storage_driver: "overlay2"
+
+docker_host_docker_config: # This dict will be rendered as json and saved to /etc/docker/daemon.json; use vars above to customize
+  storage-driver: "{{ docker_host_storage_driver }}"

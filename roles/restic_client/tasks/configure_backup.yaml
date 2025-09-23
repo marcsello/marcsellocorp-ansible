@@ -1,0 +1,49 @@
+- name: "compile some vars"
+  set_fact:
+    _restic_runner_script_path: "{{ [restic_backups_dir, _backup.name, 'run_backup.sh']|path_join }}"
+    _current_backup_dir: "{{ [restic_backups_dir, _backup.name]|path_join }}"
+
+- name: "Ensure dirs to hold backup configs"
+  file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: 0700 # <- these dirs may contain secrets
+  loop:
+    - "{{ _current_backup_dir }}"
+    - "{{ [_current_backup_dir, 'pre_backup_scripts']|path_join }}"
+    - "{{ [_current_backup_dir, 'post_backup_scripts']|path_join }}"
+
+- name: "Install main runner script"
+  template:
+    src: "run_backup.sh.j2"
+    dest: "{{ _restic_runner_script_path }}"
+    owner: root
+    group: root
+    mode: 0700 # <- this file may contain secrets
+
+- name: "Manage pre-scripts"
+  include_tasks: "manage_scripts.yaml"
+  vars:
+    _manage_folder: "{{ [_current_backup_dir, 'pre_backup_scripts'] | path_join }}"
+    _install_scripts: "{{ _backup.pre_scripts|default([]) }}"
+
+- name: "Manage post-scripts"
+  include_tasks: "manage_scripts.yaml"
+  vars:
+    _manage_folder: "{{ [_current_backup_dir, 'post_backup_scripts'] | path_join }}"
+    _install_scripts: "{{ _backup.post_scripts|default([]) }}"
+
+- name: "Register cronjob" # TODO: Delete removed backups
+  cron:
+    name: "{{ 'backup=' + _backup.name }}"
+    job: "{{ _restic_runner_script_path }}"
+    state: present
+    cron_file: "{{ restic_cron_file_name }}"
+    minute: "{{ _backup.schedule.minute }}"
+    hour: "{{ _backup.schedule.hour }}"
+    day: "{{ _backup.schedule.day }}"
+    month: "{{ _backup.schedule.month }}"
+    weekday: "{{ _backup.schedule.weekday }}"
+    user: "root"

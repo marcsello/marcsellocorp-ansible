@@ -1,0 +1,44 @@
+- name: "Create folders for restic client"
+  file:
+    path: "{{ item }}"
+    owner: root
+    group: root
+    state: directory
+    mode: 0755
+  loop:
+    - "{{ restic_install_dir }}"
+    - "{{ restic_backups_dir }}"
+    - "{{ restic_download_cache_dir }}"
+
+- name: "Install bzip2 to extract the restic binary"
+  apt:
+    name: "bzip2"
+    state: present
+
+- name: "Download desired restic version"
+  get_url:
+    url: "{{ restic_download_url }}"
+    owner: root
+    group: root
+    mode: 0644
+    dest: "{{ restic_download_dest }}"
+  register: "_download_desired_restic_version_result"
+
+- name: "Check if restic is already extracted"
+  stat:
+    path: "{{ restic_binary }}"
+  register: "_restic_binary_stat_result"
+
+# Ansible's unarchive is just trash... gotta work our way around it
+- name: "Decompress restic binary"
+  shell:
+    cmd: "bzip2 -dc '{{ restic_download_dest }}' > '{{ restic_binary }}'"
+  when: "_download_desired_restic_version_result.changed or (not _restic_binary_stat_result.stat.exists)"
+
+- name: "Ensure good permissions"
+  file:
+    path: "{{ restic_binary }}"
+    mode: 0755
+    owner: root
+    group: root
+    state: file

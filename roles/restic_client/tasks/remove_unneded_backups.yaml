@@ -1,0 +1,36 @@
+- name: "Get currently active backup list"
+  command:
+    # ansible.builtin.find is useless
+    argv:
+      - "find"
+      - "{{ restic_backups_dir }}"
+      - "-mindepth"
+      - "1"
+      - "-maxdepth"
+      - "1"
+      - "-type"
+      - "d"
+      - "-exec"
+      - "basename"
+      - "{}"
+      - ";"
+  changed_when: false
+  check_mode: false # means never run AS check mode -> run normal always -> will run in check mode
+  register: backup_list_output
+
+- name: "compile list of backups to remove"
+  set_fact:
+    _backups_to_remove: "{{ backup_list_output.stdout_lines|difference(restic_backups|map(attribute='name')) }}"
+
+- name: "Remove cronjobs"
+  cron:
+    name: "{{ item }}"
+    state: absent
+    cron_file: "{{ restic_cron_file_name }}"
+  loop: "{{ _backups_to_remove }}"
+
+- name: "Remove unneeded backup config"
+  file:
+    path: "{{ [restic_backups_dir, item]|path_join }}"
+    state: absent
+  loop: "{{ _backups_to_remove }}"

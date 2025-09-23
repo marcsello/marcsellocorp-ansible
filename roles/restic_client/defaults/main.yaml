@@ -1,0 +1,43 @@
+restic_version: "0.17.3"
+restic_install_dir: "/opt/restic"
+
+restic_download_url: "https://github.com/restic/restic/releases/download/v{{ restic_version }}/restic_{{ restic_version }}_linux_amd64.bz2"
+restic_download_cache_dir: "{{ [restic_install_dir, 'download_cache']|path_join }}"
+restic_download_dest: "{{ [restic_download_cache_dir, 'restic_' + restic_version + '_linux_amd64.bz2']|path_join }}"
+restic_binary: "{{ [restic_install_dir, 'restic']|path_join }}"
+restic_backups_dir: "{{ [restic_install_dir, 'backups']|path_join }}"
+restic_cron_file_name: "restic"
+
+restic_repo_type: "rest"
+restic_max_retry: 15
+
+restic_rest_repo:
+  address: ""
+  name: ""
+  http_pass: ""
+  repo_pass: ""
+
+restic_scripts: []
+# - name:
+#   script: | ...
+
+restic_backups: []
+# - name: "" # should be a valid filename
+#   params: {} # parameters for scripts. passed as envvars. casted to upper case
+#   pre_scripts: [] # names of scripts
+#   post_scripts: [] # names of scripts
+#   paths: [] # list of paths
+#   stdin: # <- undefined = disabled
+#     cmd: ""
+#     output_filename: ""
+#   exclude: [] # list of patterns
+#   schedule: # CRON style
+#     minute: "30"
+#     hour: "5"
+#     day: "*/3"
+#     month:  "*"
+#     weekday:  "*"
+#   healthchecks_uuid: "" # uuid used by healthchecks, define to enable integration
+
+
+restic_healthchecks_integration_host: "" # define the hostname where your Healthchecks instance runs, should not have trailing slash

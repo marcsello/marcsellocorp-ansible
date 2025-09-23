@@ -1,0 +1,92 @@
+#!/bin/bash
+
+set -o pipefail
+
+[[ ${EUID} -ne 0 ]] && exit 1
+
+# touch any secret only after we verified the correct user...
+
+{% if (_backup.healthchecks_uuid is defined) and (_backup.healthchecks_uuid != "") %}
+RID=$(cat /proc/sys/kernel/random/uuid)
+echo "Run id: ${RID}"
+# signal start
+curl -m 10 --retry 5 --fail --silent "{{ restic_healthchecks_integration_host }}/ping/{{ _backup.healthchecks_uuid }}/start?rid=${RID}" || true
+{% endif %}
+
+{% if _backup.params is defined %}
+# set parameters
+{% for k,v in _backup.params.items() %}
+export BACKUP_PARAM_{{ k|upper }}={{ v|quote }}
+{% endfor %}{% endif %}
+
+export BACKUP_PATHS={{ _backup.paths|default([])|join(',')|quote }}
+export BACKUP_STATUS='preparing'
+
+# run pre-backup hooks
+
+# we want to terminate as soon as the error happens, because we won't run the backup anyways
+run-parts --exit-on-error {{ [_current_backup_dir, 'pre_backup_scripts']|path_join }}
+
+if [[ "$?" -ne "0" ]]; then
+    export BACKUP_STATUS="pre-fail"
+    echo "Error running pre-backup scripts! skipping backup..."  # but we still run post-backup scripts and only report failure after them
+else
+
+    # envvars aren't really the safest way to store secrets as they are readable from the procfs 
+    # secrets should be moved to password files
+
+    export RESTIC_PASSWORD={{ restic_rest_repo.repo_pass|quote }}
+    export RESTIC_REPOSITORY={{ ('rest:https://' + restic_rest_repo.name + ':' + restic_rest_repo.http_pass + '@' + restic_rest_repo.address + '/' + restic_rest_repo.name)|quote }}
+
+    tries="{{ restic_max_retry }}"
+    while true; do
+        {% if _backup.stdin is defined %}{{ _backup.stdin.cmd }} | {% endif %}{{ restic_binary }} backup --quiet --tag {{ ('name=' + _backup.name)|quote }} --compression auto{% if _backup.paths is defined %}{% if _backup.exclude is defined %}{% for exc in _backup.exclude %} --exclude {{ exc|quote }}{% endfor %}{% endif %}{% for path in _backup.paths %} {{ path|quote }}{% endfor %}{% endif %}{% if _backup.stdin is defined %} --stdin --stdin-filename {{ _backup.stdin.output_filename|quote }}{% endif %}
+        
+        export BACKUP_EXIT_CODE="$?"
+
+        if [[ "${BACKUP_EXIT_CODE}" -eq "0" ]]; then
+            echo "Backup complete!"
+            break # success
+        else
+            tries=$(( $tries - 1 ))
+
+            if [[ "$tries" -eq 0 ]]; then
+                echo "Backup failed, ran out of retry attempts... giving up!"
+                break
+            else
+                echo "Backup failed! Retrying... (remaining attempts: $tries)"
+                sleep $(( {{ restic_max_retry + 2 }} - $tries )) # "incraising" retry time
+            fi
+        fi
+
+    done
+
+    if [[ "${BACKUP_EXIT_CODE}" -eq "0" ]]; then
+        export BACKUP_STATUS="success"
+    else
+        export BACKUP_STATUS="fail"
+    fi
+
+    unset RESTIC_PASSWORD
+    unset RESTIC_REPOSITORY
+
+fi
+
+# run post-backup hooks
+# we want all post-backup scripts to run, even if one of the pre or post scripts failed so that they can keep cleaning up the mess
+run-parts {{ [_current_backup_dir, 'post_backup_scripts']|path_join }}
+
+if [[ "${BACKUP_STATUS}" != "success"  ]]; then
+{% if (_backup.healthchecks_uuid is defined) and (_backup.healthchecks_uuid != "") %}
+    # signal fail
+    curl -m 10 --retry 5 --fail --silent "{{ restic_healthchecks_integration_host }}/ping/{{ _backup.healthchecks_uuid }}/fail?rid=${RID}" || true
+{% endif %}
+    echo "Something went wrong during backup: ${BACKUP_STATUS}"
+    exit 1
+else
+    echo "success"
+{% if (_backup.healthchecks_uuid is defined) and (_backup.healthchecks_uuid != "") %}
+    # signal success
+    curl -m 10 --retry 5 --fail --silent "{{ restic_healthchecks_integration_host }}/ping/{{ _backup.healthchecks_uuid }}?rid=${RID}" || true
+{% endif %}
+fi

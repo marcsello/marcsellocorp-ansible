@@ -1,0 +1,82 @@
+- name: "Validate os"
+  assert:
+    that:
+      - "ansible_distribution == 'Debian'"
+
+- name: "Check config"
+  assert:
+    that:
+      - item.filesystem in ["ext4", "xfs", "virtiofs", "btrfs"]
+      - '"/dev/sd" not in item.device'
+  loop: "{{ mounts }}"
+
+- name: "Install required fs tools"
+  apt:
+    name: "btrfs-progs"
+    state: present
+  when: "'btrfs' in (mounts|map(attribute='filesystem'))"
+
+- name: "Make filesystems"
+  filesystem:
+    dev: "{{ item.device }}"
+    force: false
+    fstype: "{{ item.filesystem }}"
+    resizefs: true
+  when: item.filesystem in ["ext4", "xfs", "btrfs"]
+  loop: "{{ mounts }}"
+  loop_control:
+    label: "{{ item.mountpoint }}"
+
+- name: "Create mountpoints"
+  file:
+    state: directory
+    path: "{{ item.mountpoint }}"
+    mode: "0755"
+  loop: "{{ mounts }}"
+  loop_control:
+    label: "{{ item.mountpoint }}"
+
+- name: "Mount stuff"
+  mount:
+    boot: true
+    state: mounted
+    fstype: "{{ item.filesystem }}"
+    path: "{{ item.mountpoint }}"
+    src: "{{ item.device }}"
+    opts: "{{ item.readonly | ternary('ro', 'rw') }}"
+  loop: "{{ mounts }}"
+  loop_control:
+    label: "{{ item.mountpoint }}"
+
+- name: "Create btrfs subvols"
+  command:
+    cmd: "btrfs subvol create '{{ [item.0.mountpoint, item.1] | path_join }}'"
+    creates: "{{ [item.0.mountpoint, item.1] | path_join }}"
+  when: "item.0.filesystem == 'btrfs'"
+  loop: "{{ mounts | subelements('subvols', skip_missing=True) }}"
+  loop_control:
+    label: "{{ item.0.mountpoint }} - {{ item.1 }}"
+
+- name: "Fix permissions"
+  file:
+    path: "{{ item.mountpoint }}"
+    state: directory
+    owner: "{{ item.perms.owner | default('root') }}"
+    group: "{{ item.perms.group | default('root') }}"
+    mode: "{{ item.perms.mode | default('0755') }}"
+  when: "(item.perms is defined) and (not item.readonly)"
+  loop: "{{ mounts }}"
+  loop_control:
+    label: "{{ item.mountpoint }}"
+
+- name: "Fix permissions for btrfs subvols"
+  file:
+    path: "{{ [item.0.mountpoint, item.1]|path_join }}"
+    state: directory
+    owner: "{{ item.0.perms.owner | default('root') }}"
+    group: "{{ item.0.perms.group | default('root') }}"
+    mode: "{{ item.0.perms.mode | default('0755') }}"
+  when: "(item.0.perms is defined) and (not item.0.readonly) and (item.0.filesystem == 'btrfs')"
+  loop: "{{ mounts | subelements('subvols', skip_missing=True) }}"
+  loop_control:
+    label: "{{ item.0.mountpoint }} - {{ item.1 }}"

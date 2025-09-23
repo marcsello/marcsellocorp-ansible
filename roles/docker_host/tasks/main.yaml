@@ -1,0 +1,24 @@
+- name: "Check config"
+  assert:
+    that:
+      - "docker_host_storage_driver in ['overlay2', 'btrfs', 'vfs']" # This is only a supported subset
+      - "ansible_distribution == 'Debian'"
+
+- name: "Install components"
+  apt:
+    name: "{{ ['docker.io', 'python3-docker'] + docker_host_install_docker_compose | ternary(['docker-compose'], []) }}"
+    state: present
+
+- name: "Install configuration"
+  copy:
+    content: "{{ docker_host_docker_config | to_json }}"
+    dest: "/etc/docker/daemon.json"
+    owner: 'root'
+    group: 'root'
+    mode: "0644"
+  notify: "Restart docker daemon"
+
+
+# This should be added to the end of every role, since ansible can't scope handlers for a role
+- name: "Flush handlers at the end of the role"
+  meta: flush_handlers

@@ -1,0 +1,10 @@
+geoip2db_geoipupdate_version: "7.1.1"
+geoip2db_geoipupdate_deb_url: "https://github.com/maxmind/geoipupdate/releases/download/v{{ geoip2db_geoipupdate_version }}/geoipupdate_{{ geoip2db_geoipupdate_version }}_linux_amd64.deb"
+
+geoip2db_account_id: ""
+geoip2db_license_key: ""
+
+geoip2db_editions:
+  - GeoLite2-Country
+  - GeoLite2-City
+  - GeoLite2-ASN

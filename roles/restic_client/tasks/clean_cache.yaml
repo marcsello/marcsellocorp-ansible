@@ -1,0 +1,25 @@
+- name: "Get downloads list"
+  command:
+    # also ansible.builtin.find is useless
+    argv:
+      - "find"
+      - "{{ restic_download_cache_dir }}"
+      - "-mindepth"
+      - "1"
+      - "-maxdepth"
+      - "1"
+      - "-type"
+      - "f"
+  changed_when: false
+  check_mode: false # means never run AS check mode -> run normal always -> will run in check mode
+  register: _download_cache_list_output
+
+- name: "Compile list of files to be deleted"
+  set_fact:
+    _download_cache_to_be_deleted: "{{ _download_cache_list_output.stdout_lines | difference([restic_download_dest]) }}"
+
+- name: "Delete unneeded files"
+  file:
+    path: "{{ item }}"
+    state: absent
+  loop: "{{ _download_cache_to_be_deleted }}"
