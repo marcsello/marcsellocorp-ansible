@@ -1,4 +1,4 @@
-- name: "Validate os"
+- name: "Validate OS"
   assert:
     that:
       - "ansible_distribution == 'Debian'"

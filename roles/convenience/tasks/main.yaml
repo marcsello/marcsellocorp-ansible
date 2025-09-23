@@ -1,3 +1,8 @@
+- name: "Validate OS"
+  assert:
+    that:
+      - "ansible_distribution == 'Debian'"
+
 - name: "Install tools"
   import_tasks: tools.yaml
   when: convenience_install_tools
