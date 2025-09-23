@@ -27,11 +27,10 @@
   loop_control:
     label: "{{ item.mountpoint }}"
 
-- name: "Create mountpoints"
+- name: "Create mountpoints" # noqa: risky-file-permissions If it were defined, ansible would always try to change it, which would be unideal for a mount point
   file:
     state: directory
     path: "{{ item.mountpoint }}"
-    mode: "0755"
   loop: "{{ mounts }}"
   loop_control:
     label: "{{ item.mountpoint }}"
