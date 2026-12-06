@@ -4,7 +4,7 @@
       - "geoip2db_account_id is defined and geoip2db_account_id != ''"
       - "geoip2db_license_key is defined and geoip2db_license_key != ''"
       - "geoip2db_editions|length > 0"
-      - "ansible_distribution == 'Debian'"
+      - "ansible_facts.distribution == 'Debian'"
 
 - name: "Install updater tool"
   apt:

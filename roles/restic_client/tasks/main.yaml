@@ -20,7 +20,7 @@
 
       - "(restic_healthchecks_integration_host == '') or (restic_healthchecks_integration_host.startswith('http'))" # works for https too
       - "not (restic_healthchecks_integration_host|default('')).endswith('/')"
-      - "ansible_distribution == 'Debian'"
+      - "ansible_facts.distribution == 'Debian'"
 
 - name: "Validate backups"
   assert:

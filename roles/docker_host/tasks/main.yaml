@@ -2,7 +2,7 @@
   assert:
     that:
       - "docker_host_storage_driver in ['overlay2', 'btrfs', 'vfs']" # This is only a supported subset
-      - "ansible_distribution == 'Debian'"
+      - "ansible_facts.distribution == 'Debian'"
 
 - name: "Install components"
   apt:

@@ -1,7 +1,7 @@
 - name: "Validate OS"
   assert:
     that:
-      - "ansible_distribution == 'Debian'"
+      - "ansible_facts.distribution == 'Debian'"
 
 - name: "Install tools"
   import_tasks: tools.yaml
