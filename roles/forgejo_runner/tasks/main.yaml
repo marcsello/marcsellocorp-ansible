@@ -7,7 +7,7 @@
       - "forgejo_runner_connection_address != ''"
       - "forgejo_runner_uuid != ''"
       - "forgejo_runner_token != ''"
-      - "forgejo_runner_labels|len > 0"
+      - "forgejo_runner_labels|length > 0"
       - "ansible_facts.distribution == 'Debian'"
 
 - name: "Setup dind container"
