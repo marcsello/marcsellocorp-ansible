@@ -36,6 +36,11 @@
     state: "present"
     recreate: "options-changed"
 
+- name: "Get docker group id"
+  getent:
+    database: "group"
+    key: "docker"
+
 - name: "Setup runner container"
   docker_container:
     name: "forgejo-runner"
@@ -53,5 +58,5 @@
       DOCKER_HOST: "{{ forgejo_runner_docker_host }}" # This is overridden by to config file btw
     user: 1001:1001
     groups:
-      - "docker"
+      - "{{ ansible_facts.getent_group[2] }}"
     command: 'forgejo-runner daemon --config /runner-config.yaml'
