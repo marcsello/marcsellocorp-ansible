@@ -1,0 +1,42 @@
+# {{ ansible_managed }}
+# Normally this is a well commented file, but I removed the comments.
+
+log:
+  level: info
+  job_level: info
+
+runner:
+  file: .runner
+  capacity: {{ forgejo_runner_capacity }}
+  envs:
+    DOCKER_HOST: tcp://docker-in-docker.docker.internal:2375
+    DOCKER_TLS_VERIFY: 0 # :(
+  env_file: ""
+  timeout: 3h
+  shutdown_timeout: 5m
+  insecure: false
+  fetch_timeout: 60s
+  fetch_interval: 5s
+  report_interval: 1s
+  labels: {{ forgejo_runner_labels|to_yaml }}
+
+container:
+  network: ""
+  enable_ipv6: false
+  privileged: false
+  options: "--link docker-in-docker {{ forgejo_runner_container_options }}"
+  workdir_parent:
+  valid_volumes: []
+  docker_host: "{{ forgejo_runner_docker_host }}"
+  force_pull: false
+  force_rebuild: false
+
+host:
+  workdir_parent:
+
+server:
+  connections:
+    {{ forgejo_runner_connection_name }}:
+      url: {{ forgejo_runner_connection_address }}
+      uuid: {{ forgejo_runner_uuid }}
+      token: {{ forgejo_runner_token }}

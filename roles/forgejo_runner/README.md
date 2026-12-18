@@ -1,0 +1,7 @@
+# Forgejo runner
+
+This role simply sets up the docker runner for forgejo: <https://forgejo.org/docs/v17.0/admin/actions/installation/docker/>
+
+Depends on the `docker_host` role.
+
+**TODO**: This has been made on similar principles than the drone_runner... but really it should setup docker-in-docker for better isolation.

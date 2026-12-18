@@ -1,0 +1,13 @@
+forgejo_runner_version: "13"
+forgejo_runner_capacity: 2
+
+forgejo_runner_labels: {}
+forgejo_runner_container_options: ""
+
+forgejo_runner_docker_socket_mount_path: "/var/run/docker.sock"
+forgejo_runner_docker_host: "unix://{{ forgejo_runner_docker_socket_mount_path }}"
+
+forgejo_runner_connection_name: "forgejo"
+forgejo_runner_connection_address: ""
+forgejo_runner_uuid: ""
+forgejo_runner_token: ""

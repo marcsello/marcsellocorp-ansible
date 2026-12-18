@@ -1,0 +1,53 @@
+- name: "Validate config"
+  assert:
+    that:
+      - "forgejo_runner_version != ''"
+      - "forgejo_runner_capacity|int > 0"
+      - "forgejo_runner_connection_name != ''"
+      - "forgejo_runner_connection_address != ''"
+      - "forgejo_runner_uuid != ''"
+      - "forgejo_runner_token != ''"
+      - "forgejo_runner_labels|len > 0"
+      - "ansible_facts.distribution == 'Debian'"
+
+- name: "Setup dind container"
+  docker_container:
+    name: "docker-in-docker"
+    pull: true
+    image: "code.forgejo.org/oci/docker:dind"
+    privileged: true
+    state: started
+    restart_policy: "always"
+    detach: true
+    command: "dockerd -H tcp://0.0.0.0:2375 --tls=false"
+
+- name: "Install runner config"
+  template:
+    src: "runner-config.yaml.j2"
+    dest: "/opt/forgejo-runner-config.yaml"
+    owner: 1001
+    group: 1001
+    mode: "0600"
+
+- name: "Ensure data volume"
+  docker_volume:
+    volume_name: "forgejo-runner-data"
+    state: "present"
+    recreate: "options-changed"
+
+- name: "Setup runner container"
+  docker_container:
+    name: "forgejo-runner"
+    pull: true
+    image: "data.forgejo.org/forgejo/runner:{{ forgejo_runner_version }}"
+    state: started
+    restart_policy: "always"
+    detach: true
+    volumes:
+      - "/var/run/docker.sock:{{ forgejo_runner_docker_socket_mount_path }}"
+      - "/opt/forgejo-runner-config.yaml:/runner-config.yaml:ro"
+      - "forgejo-runner-data:/data:rw"
+    env:
+      DOCKER_HOST: "{{ forgejo_runner_docker_host }}" # This is overridden by to config file btw
+    user: 1001:1001
+    command: 'forgejo-runner daemon --config /runner-config.yaml'
