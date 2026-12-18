@@ -28,6 +28,7 @@
     owner: 1001
     group: 1001
     mode: "0600"
+  register: _install_runner_config_output
 
 - name: "Ensure data volume"
   docker_volume:
@@ -40,7 +41,7 @@
     name: "forgejo-runner"
     pull: true
     image: "data.forgejo.org/forgejo/runner:{{ forgejo_runner_version }}"
-    state: started
+    state: "{{ _install_runner_config_output.changed | ternary('restarted', 'started') }}"
     restart_policy: "always"
     detach: true
     volumes:
