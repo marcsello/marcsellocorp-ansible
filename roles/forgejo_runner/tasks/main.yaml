@@ -41,7 +41,8 @@
     name: "forgejo-runner"
     pull: true
     image: "data.forgejo.org/forgejo/runner:{{ forgejo_runner_version }}"
-    state: "{{ _install_runner_config_output.changed | ternary('restarted', 'started') }}"
+    state: "started"
+    restart: "{{ _install_runner_config_output.changed }}"
     restart_policy: "always"
     detach: true
     volumes:
