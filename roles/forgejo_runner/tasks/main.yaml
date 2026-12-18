@@ -35,20 +35,6 @@
     volume_name: "forgejo-runner-data"
     state: "present"
     recreate: "options-changed"
-  register: _forgejo_runner_ensure_data_volume_output
-
-- name: "Fix permissions" # one-shot container to do chown
-  docker_container:
-    name: "forgejo-runner-permission-fixer"
-    image: "busybox"
-    pull: missing
-    detach: false
-    auto_remove: true
-    cleanup: true
-    volumes:
-      - "forgejo-runner-data:/data:rw"
-    command: "chown -R 1001:1001 /data"
-  when: _forgejo_runner_ensure_data_volume_output.changed
 
 - name: "Get docker group id"
   getent:
@@ -70,7 +56,7 @@
       - "forgejo-runner-data:/data:rw"
     env:
       DOCKER_HOST: "{{ forgejo_runner_docker_host }}" # This is overridden by to config file btw
-    user: 1001:1001
+    user: 1000:1000 # Well apparently, you have to run this with the user it was used to create otherwise it messes up the volume's permissions...
     groups:
       - "{{ ansible_facts.getent_group.docker[1] }}"
     command: 'forgejo-runner daemon --config /runner-config.yaml'
