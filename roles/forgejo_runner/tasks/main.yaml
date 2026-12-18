@@ -58,5 +58,5 @@
       DOCKER_HOST: "{{ forgejo_runner_docker_host }}" # This is overridden by to config file btw
     user: 1001:1001
     groups:
-      - "{{ ansible_facts.getent_group[2] }}"
+      - "{{ ansible_facts.getent_group.docker[1] }}"
     command: 'forgejo-runner daemon --config /runner-config.yaml'
