@@ -25,8 +25,8 @@
   template:
     src: "runner-config.yaml.j2"
     dest: "/opt/forgejo-runner-config.yaml"
-    owner: 1001
-    group: 1001
+    owner: 1000 # I'm very unhappy with this user id... but see below
+    group: 1000
     mode: "0600"
   register: _forgejo_runner_install_runner_config_output
 
