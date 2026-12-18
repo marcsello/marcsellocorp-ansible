@@ -52,4 +52,6 @@
     env:
       DOCKER_HOST: "{{ forgejo_runner_docker_host }}" # This is overridden by to config file btw
     user: 1001:1001
+    groups:
+      - "docker"
     command: 'forgejo-runner daemon --config /runner-config.yaml'

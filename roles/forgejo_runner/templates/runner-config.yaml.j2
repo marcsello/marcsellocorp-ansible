@@ -15,9 +15,9 @@ runner:
   timeout: 3h
   shutdown_timeout: 5m
   insecure: false
-  fetch_timeout: 60s
-  fetch_interval: 5s
-  report_interval: 1s
+  fetch_timeout: {{ forgejo_runner_fetch_timeout|quote }}
+  fetch_interval: {{ forgejo_runner_fetch_interval|quote }}
+  report_interval: {{ forgejo_runner_report_interval|quote }}
   labels: {{ forgejo_runner_labels|to_yaml }}
 
 container:

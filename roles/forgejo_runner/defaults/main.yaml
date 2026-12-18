@@ -11,3 +11,7 @@ forgejo_runner_connection_name: "forgejo"
 forgejo_runner_connection_address: ""
 forgejo_runner_uuid: ""
 forgejo_runner_token: ""
+
+forgejo_runner_fetch_timeout: "60s"
+forgejo_runner_fetch_interval: "5s"
+forgejo_runner_report_interval: "1s"
