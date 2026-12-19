@@ -8,7 +8,7 @@ log:
 runner:
   file: .runner
   capacity: {{ forgejo_runner_capacity }}
-  env:
+  envs:
     DOCKER_HOST: tcp://10.42.69.189:2375
   env_file: ""
   timeout: 3h
