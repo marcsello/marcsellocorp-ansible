@@ -17,7 +17,7 @@
     attachable: true
     ipam_config:
       - subnet: "10.42.69.128/26"
-        iprange: "10.42.69.129-10.42.69.185"
+        iprange: "10.42.69.128/27"
         gateway: "10.42.69.190"
     connected:
       - "docker-in-docker"
