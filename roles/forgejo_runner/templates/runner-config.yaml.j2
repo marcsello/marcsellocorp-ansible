@@ -9,8 +9,7 @@ runner:
   file: .runner
   capacity: {{ forgejo_runner_capacity }}
   envs:
-    DOCKER_HOST: tcp://docker-in-docker.docker.internal:2375
-    DOCKER_TLS_VERIFY: 0 # :(
+    DOCKER_HOST: tcp://docker-in-docker:2375
   env_file: ""
   timeout: 3h
   shutdown_timeout: 5m
