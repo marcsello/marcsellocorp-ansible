@@ -10,6 +10,19 @@
       - "forgejo_runner_labels|length > 0"
       - "ansible_facts.distribution == 'Debian'"
 
+- name: "Setup forgejo-network"
+  docker_network:
+    name: "forgejo-net"
+    appends: true
+    attachable: true
+    ipam_config:
+      subnet: "10.42.69.128/26"
+      iprange: "10.42.69.129-10.42.69.185"
+      gateway: "10.42.69.190"
+    connected:
+      - "docker-in-docker"
+      - "forgejo-runner"
+
 - name: "Setup dind container"
   docker_container:
     name: "docker-in-docker"
@@ -19,7 +32,10 @@
     state: started
     restart_policy: "always"
     detach: true
-    command: "dockerd -H tcp://0.0.0.0:2375 --tls=false"
+    networks:
+      - name: "forgejo-net"
+        ipv4_address: "10.42.69.189"
+    command: "dockerd -H tcp://10.42.69.189:2375 --tls=false"
 
 - name: "Install runner config"
   template:
@@ -54,8 +70,10 @@
       - "/var/run/docker.sock:{{ forgejo_runner_docker_socket_mount_path }}"
       - "/opt/forgejo-runner-config.yaml:/runner-config.yaml:ro"
       - "forgejo-runner-data:/data:rw"
+    networks:
+      - name: "forgejo-net"
     env:
-      DOCKER_HOST: "{{ forgejo_runner_docker_host }}" # This is overridden by to config file btw
+      DOCKER_HOST: "{{ forgejo_runner_docker_host }}" # forgejo-runner will (hopefully) use this to launch the job containers
     user: 1000:1000 # Well apparently, you have to run this with the user it was used to create otherwise it messes up the volume's permissions...
     groups:
       - "{{ ansible_facts.getent_group.docker[1] }}"

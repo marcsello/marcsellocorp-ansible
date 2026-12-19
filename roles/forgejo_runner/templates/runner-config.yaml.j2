@@ -8,8 +8,6 @@ log:
 runner:
   file: .runner
   capacity: {{ forgejo_runner_capacity }}
-  envs:
-    DOCKER_HOST: tcp://docker-in-docker:2375
   env_file: ""
   timeout: 3h
   shutdown_timeout: 5m
@@ -23,10 +21,10 @@ container:
   network: ""
   enable_ipv6: false
   privileged: false
-  options: "--link docker-in-docker {{ forgejo_runner_container_options }}"
+  options: "{{ forgejo_runner_container_options }}"
   workdir_parent:
   valid_volumes: []
-  docker_host: "{{ forgejo_runner_docker_host }}"
+  docker_host: "tcp://10.42.69.189:2375" # This is being mounted in the job container...
   force_pull: false
   force_rebuild: false
 
