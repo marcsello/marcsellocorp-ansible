@@ -4,4 +4,4 @@ This role simply sets up the docker runner for forgejo: <https://forgejo.org/doc
 
 Depends on the `docker_host` role.
 
-**TODO**: This has been made on similar principles than the drone_runner... but really it should setup docker-in-docker for better isolation.
+**TODO**: This has been made on similar principles than the drone_runner... but really it should use docker-in-docker for the jobs as well...

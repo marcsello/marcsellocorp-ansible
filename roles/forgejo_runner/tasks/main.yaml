@@ -10,7 +10,7 @@
       - "forgejo_runner_labels|length > 0"
       - "ansible_facts.distribution == 'Debian'"
 
-- name: "Setup forgejo-network"
+- name: "Setup forgejo-network" # This is where the job containers AND the dind container will attach
   docker_network:
     name: "forgejo-net"
     appends: true
@@ -21,9 +21,8 @@
         gateway: "10.42.69.190"
     connected:
       - "docker-in-docker"
-      - "forgejo-runner"
 
-- name: "Setup dind container"
+- name: "Setup dind container" # This is only visible form the job container, used for running docker inside jobs
   docker_container:
     name: "docker-in-docker"
     pull: true
@@ -70,8 +69,6 @@
       - "/var/run/docker.sock:{{ forgejo_runner_docker_socket_mount_path }}"
       - "/opt/forgejo-runner-config.yaml:/runner-config.yaml:ro"
       - "forgejo-runner-data:/data:rw"
-    networks:
-      - name: "forgejo-net"
     env:
       DOCKER_HOST: "{{ forgejo_runner_docker_host }}" # forgejo-runner will (hopefully) use this to launch the job containers
     user: 1000:1000 # Well apparently, you have to run this with the user it was used to create otherwise it messes up the volume's permissions...

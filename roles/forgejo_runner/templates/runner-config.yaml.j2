@@ -8,6 +8,8 @@ log:
 runner:
   file: .runner
   capacity: {{ forgejo_runner_capacity }}
+  env:
+    DOCKER_HOST: tcp://10.42.69.189:2375
   env_file: ""
   timeout: 3h
   shutdown_timeout: 5m
@@ -18,13 +20,13 @@ runner:
   labels: {{ forgejo_runner_labels|to_yaml }}
 
 container:
-  network: ""
+  network: "forgejo-net"
   enable_ipv6: false
   privileged: false
   options: "{{ forgejo_runner_container_options }}"
   workdir_parent:
   valid_volumes: []
-  docker_host: "tcp://10.42.69.189:2375" # This is being mounted in the job container...
+  docker_host: "-" # This is a weird option, it overrides both what the runner uses to launch containers AND it also mounts it to the runner containers... Setting it to "-" hopefully prevent mounting the host docker socket in the job.
   force_pull: false
   force_rebuild: false
 
