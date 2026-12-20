@@ -19,8 +19,24 @@
       - subnet: "10.42.69.128/26"
         iprange: "10.42.69.128/27"
         gateway: "10.42.69.190"
-    connected:
-      - "docker-in-docker"
+#    connected: # This does the same thing as the container's network option but without custom settings
+#      - "docker-in-docker"
+
+
+- name: "Disable Docker-resolver for "
+  copy:
+    content: "forgejo-net\n"
+    dest: "/etc/"
+    owner: root
+    group: root
+    mode: "0644"
+  register: ...
+  when: docker_host_install_resolve_fixer_daemon # Don't attempt it if it's not installed
+
+- name: "Restart docker-resolver-fixer service"
+  systemd:
+    
+
 
 - name: "Setup dind container" # This is only visible form the job container, used for running docker inside jobs
   docker_container:

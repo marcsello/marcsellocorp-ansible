@@ -1,0 +1,31 @@
+[Unit]
+Description=Docker custom network resolver fixer
+Before=docker.service
+
+[Service]
+Type=simple
+User=root
+Group=root
+ExecStart=/usr/bin/python3 {{ docker_host_resolver_fixer_script_path }} {{ docker_host_resolver_fixer_config_folder_path }}
+
+Restart=always
+RestartSec=1
+
+ReadWritePaths="/var/lib/docker"
+UMask=027
+
+MemoryDenyWriteExecute=true
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectClock=true
+ProtectControlGroups=true
+ProtectKernelLogs=true
+ProtectKernelModules=true
+ProtectKernelTunables=true
+RestrictAddressFamilies=none
+RestrictSUIDSGID=true
+RestrictRealtime=true
+
+[Install]
+WantedBy=multi-user.target

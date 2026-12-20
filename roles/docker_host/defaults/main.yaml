@@ -3,3 +3,15 @@ docker_host_storage_driver: "overlay2"
 
 docker_host_docker_config: # This dict will be rendered as json and saved to /etc/docker/daemon.json; use vars above to customize
   storage-driver: "{{ docker_host_storage_driver }}"
+
+# cure for https://github.com/moby/moby/issues/19474
+docker_host_install_resolver_fixer_daemon: false
+docker_host_resolver_fixer_script_path: "/opt/docker_resolver_fixer.py"
+docker_host_resolver_fixer_config_folder_path: "/etc/docker_resolver_fixer/"
+
+docker_host_resolver_fixer_config:
+  use_static_nets: true
+  use_static_containers: true
+  use_net_labels: true
+  use_container_labels: false # This one is dangerous!
+  host_resolvconf: "/etc/resolv.conf"

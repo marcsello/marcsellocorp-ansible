@@ -18,6 +18,13 @@
     mode: "0644"
   notify: "Restart docker daemon"
 
+- name: "Install resolver fixer"
+  import_tasks: "ensure_resolver_fixer.yaml"
+  when: docker_host_install_resolver_fixer_daemon
+
+- name: "Remove resolver fixer"
+  import_tasks: "remove_resolver_fixer.yaml"
+  when: not docker_host_install_resolver_fixer_daemon
 
 # This should be added to the end of every role, since ansible can't scope handlers for a role
 - name: "Flush handlers at the end of the role"

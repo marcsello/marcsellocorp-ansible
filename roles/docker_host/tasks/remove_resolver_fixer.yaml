@@ -1,0 +1,27 @@
+- name: "Stop systemd daemon"
+  systemd:
+    name: "docker-resolver-fixer.service"
+    enabled: false
+    state: stopped
+  ignore_errors: true # maybe it's already deleted
+
+- name: "Remove systemd unit"
+  file:
+    path: "/etc/systemd/system/docker-resolver-fixer.service"
+    state: absent
+    register: "_docker_resolver_fixer_remove_systemd_unit_result"
+
+- name: "Reload systemd daemon files"
+  systemd:
+    daemon_reload: true
+  when: "_docker_resolver_fixer_remove_systemd_unit_result.changed" # this SHOULD NOT BE A HANDLER!!!
+
+- name: "Remove daemon script"
+  file:
+    path: "{{ docker_host_resolver_fixer_script_path }}"
+    state: absent
+
+- name: "Remove configs"
+  file:
+    path: "{{ docker_host_resolver_fixer_config_folder_path }}"
+    state: absent

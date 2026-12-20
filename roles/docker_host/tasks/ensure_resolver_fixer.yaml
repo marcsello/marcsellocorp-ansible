@@ -1,0 +1,55 @@
+- name: APT install tools
+  apt:
+    name:
+      - "python3-inotify"
+      - "python3-requests"
+    state: present
+    update_cache: true
+
+- name: Create config folders
+  file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  loop:
+    - "{{ docker_host_resolver_fixer_config_folder_path }}"
+    - "{{ [docker_host_resolver_fixer_config_folder_path, 'nets.d'] | path_join }}"
+    - "{{ [docker_host_resolver_fixer_config_folder_path, 'containers.d'] | path_join }}"
+
+- name: "Copy docker resolver fixer script"
+  copy:
+    src: "docker_resolver_fixer.py"
+    dest: "{{ docker_host_resolver_fixer_script_path }}"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: "Restart resolver fixer"
+
+- name: "Install docker resolver fixer config"
+  template:
+    src: "resolver_fixer.conf.j2"
+    dest: "{{ [docker_host_resolver_fixer_config_folder_path, 'config'] | path_join }}"
+    owner: root
+    group: root
+    mode: "0644"
+  notify: "Restart resolver fixer"
+
+- name: "Install docker resolver fixer systemd unit"
+  template:
+    src: "docker-resolver-fixer.service.j2"
+    dest: "/etc/systemd/system/docker-resolver-fixer.service"
+    owner: root
+    group: root
+    mode: "0644"
+  register: "_docker_resolver_fixer_install_systemd_unit_result"
+  notify: "Restart resolver fixer"
+
+- name: "Reload systemd daemon files"
+  systemd:
+    name: "docker-resolver-fixer.service"
+    enabled: true
+    daemon_reload: true
+  when: "_docker_resolver_fixer_install_systemd_unit_result.changed" # this SHOULD NOT BE A HANDLER
+  notify: "Restart resolver fixer"
