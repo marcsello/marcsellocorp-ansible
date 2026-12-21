@@ -9,34 +9,19 @@
       - "forgejo_runner_token != ''"
       - "forgejo_runner_labels|length > 0"
       - "ansible_facts.distribution == 'Debian'"
+      - "docker_host_install_resolver_fixer_daemon == true" # This only works, because the role has this disabled by default. Default role-level values can not be checked here (I guess...)
 
 - name: "Setup forgejo-network" # This is where the job containers AND the dind container will attach
   docker_network:
     name: "forgejo-net"
     appends: true
     attachable: true
+    labels:
+      "hack-use-host-resolvconf": "true" # requires docker_resolver_fixer daemon to be installed
     ipam_config:
       - subnet: "10.42.69.128/26"
         iprange: "10.42.69.128/27"
         gateway: "10.42.69.190"
-#    connected: # This does the same thing as the container's network option but without custom settings
-#      - "docker-in-docker"
-
-
-- name: "Disable Docker-resolver for "
-  copy:
-    content: "forgejo-net\n"
-    dest: "/etc/"
-    owner: root
-    group: root
-    mode: "0644"
-  register: ...
-  when: docker_host_install_resolve_fixer_daemon # Don't attempt it if it's not installed
-
-- name: "Restart docker-resolver-fixer service"
-  systemd:
-    
-
 
 - name: "Setup dind container" # This is only visible form the job container, used for running docker inside jobs
   docker_container:
