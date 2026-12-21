@@ -9,7 +9,7 @@
   file:
     path: "/etc/systemd/system/docker-resolver-fixer.service"
     state: absent
-    register: "_docker_resolver_fixer_remove_systemd_unit_result"
+  register: "_docker_resolver_fixer_remove_systemd_unit_result"
 
 - name: "Reload systemd daemon files"
   systemd:
