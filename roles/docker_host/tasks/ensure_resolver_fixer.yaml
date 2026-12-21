@@ -25,7 +25,7 @@
     owner: root
     group: root
     mode: "0644"
-  notify: "Restart resolver fixer"
+  notify: "Restart docker-resolver-fixer daemon"
 
 - name: "Install docker resolver fixer config"
   template:
@@ -34,7 +34,7 @@
     owner: root
     group: root
     mode: "0644"
-  notify: "Restart resolver fixer"
+  notify: "Restart docker-resolver-fixer daemon"
 
 - name: "Install docker resolver fixer systemd unit"
   template:
@@ -44,7 +44,7 @@
     group: root
     mode: "0644"
   register: "_docker_resolver_fixer_install_systemd_unit_result"
-  notify: "Restart resolver fixer"
+  notify: "Restart docker-resolver-fixer daemon"
 
 - name: "Reload systemd daemon files"
   systemd:
@@ -52,4 +52,4 @@
     enabled: true
     daemon_reload: true
   when: "_docker_resolver_fixer_install_systemd_unit_result.changed" # this SHOULD NOT BE A HANDLER
-  notify: "Restart resolver fixer"
+  notify: "Restart docker-resolver-fixer daemon"
