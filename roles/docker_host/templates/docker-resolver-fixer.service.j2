@@ -23,7 +23,7 @@ ProtectControlGroups=true
 ProtectKernelLogs=true
 ProtectKernelModules=true
 ProtectKernelTunables=true
-RestrictAddressFamilies=none
+RestrictAddressFamilies=AF_UNIX # for connecting to the docker socket
 RestrictSUIDSGID=true
 RestrictRealtime=true
 
